@@ -11,7 +11,7 @@ on:
 
 jobs:
   ipa:
-runs-on: macos-13
+    runs-on: macos-13
     defaults:
       run:
         working-directory: ios
