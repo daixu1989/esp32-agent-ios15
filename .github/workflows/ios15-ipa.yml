@@ -1,0 +1,68 @@
+name: iOS 15 unsigned IPA
+
+on:
+  push:
+    branches: [ios15]
+    paths:
+      - "ios/**"
+      - "prompts/**"
+      - ".github/workflows/ios15-ipa.yml"
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project from project.yml
+        run: |
+          xcodegen generate
+          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" IPhoneAgent/Info.plist 2>/dev/null || true
+
+      - name: Build (no signing)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project IPhoneAgent.xcodeproj \
+            -scheme IPhoneAgent \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            CONFIGURATION_BUILD_DIR="$PWD/build/Release-iphoneos" \
+            2>&1 | tee build.log
+          grep -E "(error|warning): " build.log | head -200 || true
+
+      - name: Package the unsigned IPA
+        run: |
+          APP="build/Release-iphoneos/IPhoneAgent.app"
+          test -d "$APP" || { echo "no .app produced"; ls -R build | head -50; exit 1; }
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP/Info.plist"
+          rm -rf build/Payload && mkdir -p build/Payload
+          cp -R "$APP" build/Payload/
+          cd build && zip -qr IPhoneAgent-unsigned.ipa Payload
+          ls -lh IPhoneAgent-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IPhoneAgent-unsigned-ipa
+          path: ios/build/IPhoneAgent-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
