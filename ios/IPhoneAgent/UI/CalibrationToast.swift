@@ -53,7 +53,7 @@ struct CalibrationBoard: View {
             }
         }
         .environment(\.colorScheme, .light)
-        .onChange(of: calibrator.phase) { _, p in if p == .failed { Haptics.stop() } }
+        .onChange(of: calibrator.phase) { p in if p == .failed { Haptics.stop() } }
     }
 
     private var card: some View {

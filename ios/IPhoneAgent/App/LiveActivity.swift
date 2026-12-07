@@ -1,96 +1,80 @@
-import ActivityKit
+import CoreGraphics
 import Foundation
 
-/// Starts, updates and ends the Live Activity of a run or a recording. While the agent works the app is in
-/// the background, so this is the user's view of the run; the app updates it whenever BLE wakes it.
+/// Keeps the progress of a run or a recording for the app's own UI.
 ///
-/// Larger presentations animate gaze changes when actions update `look`. The former random idle gaze
-/// loop is preserved but disabled to keep the primary text-only minimal presentation stable.
-/// Updates go through a token bucket (burst 2, then 1 per second), so the system never sees more than ~1/s.
+/// This used to drive an ActivityKit Live Activity (Lock Screen + Dynamic Island). iOS 15 has no
+/// ActivityKit — it starts at iOS 16.1 — so nothing can be shown while the app is in the background.
+/// Every call the app makes still lands here, keeps the newest state, and is handed to `onChange` so the
+/// in-app status line can render it. Keeping the same API means the agent, the recorder and the recovery
+/// paths did not have to change.
 @MainActor final class LiveActivityController {
     typealias State = AgentActivityAttributes.ContentState
-    private var activity: Activity<AgentActivityAttributes>?
-    private var last: State?    // the newest state (sent or waiting for a token)
-    private var sent: State?
-    private var tokens = 2.0, refilled = 0.0
-    private var flush: Task<Void, Never>?
-    private var darting: Task<Void, Never>?
+
+    /// Called with the newest state after every change; nil-safe (nothing listens in a headless test).
+    var onChange: ((State?) -> Void)?
+
+    /// The newest state, `nil` before a run starts and after it ends.
+    private(set) var state: State?
 
     func start(task: String, runID: String, limit: Int, phase: AgentActivityAttributes.Phase = .running) {
-        end(nil)
-        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return DebugLog.write("Live Activity: disabled in Settings") }
         let line = phase == .recording ? String(localized: "Do the task yourself. I'm watching.")
             : String(localized: "Reading the screen…")
+        var next = State(mood: phase == .recording ? .listening : .thinking, step: 0, limit: limit,
+                         line: line, phase: phase, since: Date())
         let status = phase == .recording
-            ? IslandStatus(short: String(localized: "Watching you"), full: String(localized: "Watching you"), look: CGPoint(x: 0, y: 0.6))
+            ? IslandStatus(short: String(localized: "Watching you"), full: String(localized: "Watching you"),
+                           look: CGPoint(x: 0, y: 0.6))
             : IslandStatus.looking
-        var state = State(mood: phase == .recording ? .listening : .thinking, step: 0, limit: limit, line: line,
-                          phase: phase, since: Date())
-        apply(status, to: &state)
-        do {
-            activity = try Activity.request(attributes: AgentActivityAttributes(task: task, runID: runID, name: Settings.storedAgentName),
-                                            content: .init(state: state, staleDate: nil))
-            last = state
-            sent = state
-            tokens = 1
-            refilled = now()
-            DebugLog.write("Live Activity: started (\(phase.rawValue)) run \(runID)")
-            if status.waits { startDarting() }
-        } catch {
-            activity = nil
-            DebugLog.write("Live Activity: start failed: \(error.localizedDescription)")
-        }
+        apply(status, to: &next)
+        state = next
+        onChange?(next)
+        DebugLog.write("Run status: started (\(phase.rawValue)) run \(runID) task \(task)")
     }
 
-    /// Step counter, the model's words, the mood; `status` also changes what the character says and where it looks.
-    func update(mood: Mood, step: Int, line: String, phase: AgentActivityAttributes.Phase? = nil, status: IslandStatus? = nil) {
-        guard var state = last else { return }
-        state.mood = mood
-        state.step = step
-        state.line = line
-        if let phase { state.phase = phase }
-        if let status { apply(status, to: &state) }
-        push(state)
+    /// Step counter, the model's words, the mood; `status` also changes what the character says.
+    func update(mood: Mood, step: Int, line: String, phase: AgentActivityAttributes.Phase? = nil,
+                status: IslandStatus? = nil) {
+        guard var next = state else { return }
+        next.mood = mood
+        next.step = step
+        next.line = line
+        if let phase { next.phase = phase }
+        if let status { apply(status, to: &next) }
+        state = next
+        onChange?(next)
     }
 
-    /// What the character is doing now: looking / thinking (the eyes dart) or a gesture (the eyes go to its target).
+    /// What the character is doing now: looking / thinking or a gesture.
     func show(_ status: IslandStatus, mood: Mood? = nil) {
-        guard var state = last, !state.finished else { return }
-        apply(status, to: &state)
-        if let mood { state.mood = mood }
-        push(state)
+        guard var next = state, !next.finished else { return }
+        apply(status, to: &next)
+        if let mood { next.mood = mood }
+        state = next
+        onChange?(next)
     }
 
-    /// Shows the outcome for a while, then the system removes it. Tapping it opens the review.
+    /// Records the outcome for a moment and clears the state.
     func end(_ outcome: (mood: Mood, line: String)?) {
-        stopDarting()
-        flush?.cancel()
-        flush = nil
-        guard let activity else { return }
-        var state = last ?? State(mood: .idle, step: 0, limit: 0, line: "")
+        guard var next = state else { return }
         if let outcome {
-            state.mood = outcome.mood
-            state.line = outcome.line
-            if state.phase != .recording { apply(.ended(outcome.mood), to: &state) }
+            next.mood = outcome.mood
+            next.line = outcome.line
+            if next.phase != .recording { apply(.ended(outcome.mood), to: &next) }
         }
-        state.finished = true
-        state.waitingSince = nil
-        DebugLog.write("Live Activity: ended" + (outcome.map { " (\($0.mood.rawValue))" } ?? ""))
-        self.activity = nil
-        last = nil
-        sent = nil
-        Task {
-            await activity.end(.init(state: state, staleDate: nil),
-                               dismissalPolicy: outcome == nil ? .immediate : .after(.now + 15 * 60))
-        }
+        next.finished = true
+        next.waitingSince = nil
+        onChange?(next)
+        state = nil
+        DebugLog.write("Run status: ended" + (outcome.map { " (\($0.mood.rawValue))" } ?? ""))
     }
-
-    // MARK: - status and eyes
 
     private func apply(_ status: IslandStatus, to state: inout State) {
         if status.waits {
             if state.label != status.short || state.waitingSince == nil { state.waitingSince = Date() }
-        } else { state.waitingSince = nil }
+        } else {
+            state.waitingSince = nil
+        }
         state.minimalLabel = status.minimal ?? status.short
         state.label = status.short
         state.labelFull = status.full
@@ -98,67 +82,5 @@ import Foundation
             state.lookX = look.x
             state.lookY = look.y
         }
-        if status.waits { startDarting() } else { stopDarting() }
-    }
-
-    /// While waiting: glance somewhere else every 1.4-2.2 s, mostly sideways, never twice at the same spot.
-    private func startDarting() {
-        // Preserve the gaze implementation, but do not send cosmetic updates while the primary
-        // minimal presentation is text-only. ActivityKit does not tell this controller which
-        // presentation is visible; repeated updates can animate the entire island. Action-driven
-        // gaze and mood updates remain enabled in the larger presentations.
-        guard Self.idleGazeEnabled else { return }
-        guard darting == nil else { return }
-        darting = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: UInt64.random(in: 1_400_000_000...2_200_000_000))
-                guard !Task.isCancelled, let self, var state = self.last, !state.finished else { return }
-                var x = state.lookX
-                while abs(x - state.lookX) < 0.5 { x = [-0.9, -0.55, 0, 0.55, 0.9].randomElement()! }
-                state.lookX = x
-                state.lookY = Double.random(in: -0.35...0.15)
-                self.push(state)
-            }
-        }
-    }
-
-    private func stopDarting() {
-        darting?.cancel()
-        darting = nil
-    }
-
-    // MARK: - rate limit
-
-    /// Sends now if a token is left, else once one refills (the newest state wins).
-    private func push(_ state: State) {
-        guard activity != nil, state != last || state != sent else { return }
-        last = state
-        guard flush == nil else { return }  // a send is already scheduled; it picks up `last`
-        refill()
-        if tokens >= 1 { return send() }
-        let wait = (1 - tokens) * Self.perSecond
-        flush = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
-            guard !Task.isCancelled, let self else { return }
-            self.flush = nil
-            self.refill()
-            self.send()
-        }
-    }
-
-    private static let perSecond = 1.0, burst = 2.0
-    private static let idleGazeEnabled = false
-
-    private func refill() {
-        let t = now()
-        tokens = min(Self.burst, tokens + (t - refilled) / Self.perSecond)
-        refilled = t
-    }
-
-    private func send() {
-        guard let activity, let state = last, state != sent else { return }
-        tokens -= 1
-        sent = state
-        Task { await activity.update(.init(state: state, staleDate: nil)) }
     }
 }

@@ -1,8 +1,8 @@
 import Foundation
-import WidgetKit
 
-/// What the widgets, controls and the intent entity query need from the app, written by the app to the
-/// App Group (falls back to the app's own defaults when the group isn't signed in, e.g. the open-source build).
+/// What the app shares with its own UI through the App Group: the state of the last run and the saved
+/// intents. It used to feed the widgets too; iOS 15 has no WidgetKit in this build, so nothing reads it
+/// from another process any more, but the file format stays the same.
 struct AgentSnapshot: Codable, Equatable {
     enum Status: String, Codable { case ready, running, offline, needsSetup }
 

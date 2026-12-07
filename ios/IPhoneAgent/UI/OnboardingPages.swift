@@ -58,8 +58,8 @@ struct ConnectPage: View {
             }
         }
         .onAppear { board.scan(); autoPair() }
-        .onChange(of: board.state) { _, s in if s == .poweredOn { board.scan() } }
-        .onChange(of: board.found) { autoPair() }
+        .onChange(of: board.state) { s in if s == .poweredOn { board.scan() } }
+        .onChange(of: board.found) { _ in autoPair() }
     }
 
     /// Only one board nearby: pair it without asking.
@@ -164,7 +164,7 @@ struct SeePage: View {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await app.refreshHotspot() } } }
+        .onChange(of: scenePhase) { phase in if phase == .active { Task { await app.refreshHotspot() } } }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: app.manualHotspot?.ssid)
     }
 

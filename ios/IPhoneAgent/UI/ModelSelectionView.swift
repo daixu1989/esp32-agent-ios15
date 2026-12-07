@@ -26,7 +26,7 @@ struct ModelSelectionView: View {
 
     var body: some View {
         let visible = matches
-        NavigationStack {
+        NavigationView {
             List {
                 if allowsDefault && search.isEmpty {
                     Button("Use Default") { choose("") }
@@ -51,9 +51,14 @@ struct ModelSelectionView: View {
                     ProgressView("Loading models…")
                 } else if visible.isEmpty {
                     if search.isEmpty {
-                        ContentUnavailableView("No models loaded", systemImage: "list.bullet",
-                                               description: Text("Refresh the list or enter a model ID below."))
-                    } else { ContentUnavailableView.search(text: search) }
+                        EmptyState(symbol: "list.bullet",
+                                   title: String(localized: "No models loaded"),
+                                   note: String(localized: "Refresh the list or enter a model ID below."))
+                    } else {
+                        EmptyState(symbol: "magnifyingglass",
+                                   title: String(localized: "No results"),
+                                   note: search)
+                    }
                 }
                 if let error = settings.modelsError {
                     Text(verbatim: error).font(.footnote).foregroundStyle(.secondary)

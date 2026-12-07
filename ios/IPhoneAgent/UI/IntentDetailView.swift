@@ -62,7 +62,7 @@ struct IntentDetailView: View {
                 Button("Delete", role: .destructive) { intents.delete(id); dismiss() }
             }
         } else {
-            ContentUnavailableView("Intent deleted", systemImage: "trash")
+            EmptyState(symbol: "trash", title: String(localized: "Intent deleted"))
         }
     }
 
@@ -84,7 +84,7 @@ struct RecordSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             List {
                 Section {
                     Button {
@@ -115,7 +115,6 @@ struct RecordSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
-        .presentationDetents([.medium])
     }
 
     private func option(_ title: LocalizedStringKey, _ symbol: String, _ color: Color, _ text: LocalizedStringKey) -> some View {

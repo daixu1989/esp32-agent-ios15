@@ -1,8 +1,7 @@
-import AppIntents
 import Foundation
-import WidgetKit
 
-/// Siri, Shortcuts, widgets and controls → the app; and the app's state → the widgets (App Group snapshot).
+/// Deep links and the in-app UI → the app; and the app's state → the App Group snapshot.
+/// Siri, Shortcuts, widgets and controls are gone: iOS 15 has neither AppIntents nor WidgetKit.
 extension AppModel {
     func handle(_ request: AgentRequest) async -> String {
         DebugLog.write("intent: \(request)")
@@ -93,7 +92,5 @@ extension AppModel {
         if stepOnly && now() - lastWidgetReload < 30 { return }
         SharedState.save(snap)
         lastWidgetReload = now()
-        WidgetCenter.shared.reloadAllTimelines()
-        if old?.intents != snap.intents { AgentShortcuts.updateAppShortcutParameters() }
     }
 }

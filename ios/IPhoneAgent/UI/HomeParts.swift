@@ -97,7 +97,6 @@ struct RecordingPanel: View {
             if recorder.recording {
                 HStack {
                     Image(systemName: "record.circle.fill").foregroundStyle(.red)
-                        .symbolEffect(.pulse, options: .repeating)
                     Text(timerInterval: recorder.started...Date.distantFuture, countsDown: false)
                         .font(.title3.monospacedDigit().weight(.semibold))
                     Spacer()

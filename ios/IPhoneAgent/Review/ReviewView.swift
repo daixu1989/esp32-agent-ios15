@@ -103,12 +103,12 @@ struct ReviewView: View {
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { if !draft.readOnly && outcome != .running { bottomBar } }
         .task(id: [playing, showVideo]) { await autoplay() }
-        .onChange(of: showVideo) { playing = false }
-        .onChange(of: videoTime) { _, t in  // the step follows the video
+        .onChange(of: showVideo) { _ in playing = false }
+        .onChange(of: videoTime) { t in  // the step follows the video
             guard showVideo, let i = steps.lastIndex(where: { ($0.t ?? 0) <= t }), i != index else { return }
             index = i
         }
-        .onChange(of: index) { _, i in
+        .onChange(of: index) { i in
             Haptics.tick()
             if !playing, let t = steps[safe: i]?.t { videoTime = t }
         }

@@ -28,7 +28,7 @@ struct ConsentSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             List {
                 PrivacyLists()
                 Section {
@@ -64,7 +64,7 @@ struct PrivacySettingsView: View {
         }
         .navigationTitle("Privacy")
         .onAppear { runs.reload() }
-        .onChange(of: picked) { package = nil }
+        .onChange(of: picked) { _ in package = nil }
     }
 
     @ViewBuilder private var export: some View {
@@ -87,7 +87,7 @@ struct PrivacySettingsView: View {
         Section {
             if let package {
                 Text("\(package.runs) runs, \(ByteCountFormatter.string(fromByteCount: Int64(package.bytes), countStyle: .file)), redacted")
-                ShareLink(item: package.url) { Label("Share", systemImage: "square.and.arrow.up") }
+                ShareButton([package.url]) { Label("Share", systemImage: "square.and.arrow.up") }
             } else {
                 Button { prepare() } label: {
                     HStack {

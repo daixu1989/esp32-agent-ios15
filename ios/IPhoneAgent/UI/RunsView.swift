@@ -10,7 +10,7 @@ struct RunsView: View {
     @State private var importError: String?
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             List {
                 if runs.runs.isEmpty {
                     EmptyState(mood: .idle, title: "No runs yet",
@@ -29,7 +29,7 @@ struct RunsView: View {
             .listStyle(.insetGrouped)
             .navigationTitle("Runs")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button { importing = true } label: { Label("Import run", systemImage: "square.and.arrow.down") }
                 }
             }

@@ -177,7 +177,7 @@ struct LogsView: View {
                 }
                 .disabled(exporting)
                 if FileManager.default.fileExists(atPath: DebugLog.url.path) {
-                    ShareLink(item: DebugLog.url) { Label("Share debug log", systemImage: "doc.text.magnifyingglass") }
+                    ShareButton([DebugLog.url]) { Label("Share debug log", systemImage: "doc.text.magnifyingglass") }
                 }
             } footer: {
                 Text("A zip of debug.log, crash reports from iOS and every run (steps, model replies, screenshots, video). Your API key is never in it.")
@@ -197,8 +197,10 @@ struct LogsView: View {
         .navigationTitle("Logs")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                ShareLink(item: app.log.map { "\($0.time.formatted(.iso8601)) \($0.text)" }.joined(separator: "\n"))
+            ToolbarItem(placement: .navigationBarTrailing) {
+                ShareButton([app.log.map { "\($0.time.formatted(.iso8601)) \($0.text)" }.joined(separator: "\n")]) {
+                    Label("Share", systemImage: "square.and.arrow.up")
+                }
             }
         }
     }

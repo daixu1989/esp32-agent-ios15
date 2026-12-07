@@ -37,7 +37,7 @@ struct AgentFace: View {
             .frame(width: g.size.width, height: g.size.height)
         }
         .aspectRatio(showsTab ? 1 / 1.12 : 1, contentMode: .fit)
-        .onChange(of: mood) { _, m in react(to: m) }
+        .onChange(of: mood) { m in react(to: m) }
         .accessibilityElement()
         .accessibilityLabel(Text("ESP32 Agent"))
         .accessibilityValue(Text(LocalizedStringKey(mood.rawValue)))

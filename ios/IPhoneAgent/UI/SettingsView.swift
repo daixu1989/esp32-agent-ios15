@@ -9,7 +9,7 @@ struct SettingsView: View {
     @AppStorage(MockMode.key) private var demoData = false
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             List {
                 Section {
                     NavigationLink { ModelSettingsView(app: app, settings: settings) } label: {

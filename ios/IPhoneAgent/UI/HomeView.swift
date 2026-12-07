@@ -20,7 +20,7 @@ struct HomeView: View {
     @State private var pullingToRefresh = false
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             List {
                 Section { hero }
                     .listRowBackground(Color.clear)
@@ -48,10 +48,8 @@ struct HomeView: View {
                         .allowsHitTesting(false)
                 }
             }
-            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(Text(verbatim: settings.agentName))
             .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: UUID.self) { id in IntentDetailView(app: app, intents: intents, id: id) }
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Button { renaming = true } label: {
@@ -62,11 +60,10 @@ struct HomeView: View {
                     }
                     .accessibilityLabel(Text("Rename \(settings.agentName)"))
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button { recordSheet = true } label: {
                         Image(systemName: recorder.recording ? "record.circle.fill" : "record.circle")
                             .foregroundStyle(recorder.recording ? Color.red : Color.accentColor)
-                            .symbolEffect(.pulse, options: .repeating, isActive: recorder.recording)
                     }
                     .accessibilityLabel(Text("New intent"))
                     .disabled(recorder.recording || recorder.inferring)
@@ -217,7 +214,9 @@ struct HomeView: View {
     private var intentSection: some View {
         Section {
             ForEach(intents.items) { item in
-                NavigationLink(value: item.id) {
+                NavigationLink {
+                    IntentDetailView(app: app, intents: intents, id: item.id)
+                } label: {
                     HStack(spacing: Space.m) {
                         SettingsIcon(symbol: item.symbol, color: .accentColor)
                         VStack(alignment: .leading, spacing: 2) {
@@ -318,7 +317,7 @@ struct RenameSheet: View {
     @State private var name = ""
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 Section {
                     TextField("Name", text: $name).submitLabel(.done).onSubmit(save)
@@ -334,7 +333,6 @@ struct RenameSheet: View {
             }
             .onAppear { name = settings.agentName }
         }
-        .presentationDetents([.height(240)])
     }
 
     private func save() {

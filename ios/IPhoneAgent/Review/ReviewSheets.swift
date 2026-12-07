@@ -9,7 +9,7 @@ struct FixSheet: View {
     @State private var note = ""
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 Section {
                     if let url = step.frame, let img = UIImage(contentsOfFile: url.path) {
@@ -67,7 +67,7 @@ struct OptimizeSheet: View {
     @State private var failure: String?
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Group {
                 if let result {
                     List {
@@ -75,11 +75,11 @@ struct OptimizeSheet: View {
                         Section("After") { words(result.prompt, result.hints, muted: false) }
                     }
                 } else if let failure {
-                    ContentUnavailableView {
-                        Label("Could not optimize", systemImage: "exclamationmark.triangle")
-                    } description: { Text(verbatim: failure) } actions: {
-                        Button("Try Again") { Task { await run() } }
-                    }
+                    EmptyState(symbol: "exclamationmark.triangle",
+                               title: String(localized: "Could not optimize"),
+                               note: failure,
+                               actionTitle: String(localized: "Try Again"),
+                               action: { Task { await run() } })
                 } else {
                     VStack(spacing: Space.l) {
                         AgentFace(mood: .thinking).frame(width: 96, height: 108)
@@ -136,7 +136,7 @@ struct SaveIntentSheet: View {
                         "music.note", "map.fill", "camera.fill", "envelope.fill", "paintbrush.fill", "star.fill"]
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 Section {
                     TextField("Name", text: $draft.name, prompt: Text("e.g. Morning alarm"))

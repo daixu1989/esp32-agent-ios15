@@ -89,7 +89,9 @@ struct DiagnosticsView: View {
     private func f(_ v: Double?, _ format: String = "%.0f") -> String { v.map { String(format: format, $0) } ?? "–" }
 }
 
-extension URL: @retroactive Identifiable { public var id: String { absoluteString } }
+// URL is already Identifiable on iOS 16+; on the iOS 15 build this conformance has to be declared here.
+// (`@retroactive` would silence the warning, but it needs a newer compiler than the oldest one we support.)
+extension URL: Identifiable { public var id: String { absoluteString } }
 
 struct ShareSheet: UIViewControllerRepresentable {
     let items: [Any]
