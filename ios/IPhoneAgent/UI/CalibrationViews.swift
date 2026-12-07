@@ -60,16 +60,7 @@ struct CalibrateButton: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .keyframeAnimator(initialValue: 0.0, trigger: wiggles) { view, angle in
-                    view.rotationEffect(.degrees(angle))
-                } keyframes: { _ in
-                    KeyframeTrack {
-                        SpringKeyframe(-12, duration: 0.1)
-                        SpringKeyframe(10, duration: 0.12)
-                        SpringKeyframe(-6, duration: 0.12)
-                        SpringKeyframe(0, duration: 0.2)
-                    }
-                }
+                .wiggle(trigger: wiggles)
                 .accessibilityLabel(Text("Calibrate"))
                 .accessibilityHint(Text("Calibrates the pointer on a grid; takes a few seconds."))
             }

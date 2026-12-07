@@ -187,10 +187,9 @@ struct HomeView: View {
 
     private var taskSection: some View {
         Section {
-            TextField("What should I do on this iPhone?", text: $task, axis: .vertical)
-                .lineLimit(3...6)
-                .focused($editing)
-                .submitLabel(.done)
+            CompatTextArea(text: $task, placeholder: "What should I do on this iPhone?", minHeight: 66)
+                .onTapGesture { editing = true }
+                .onChange(of: task) { _ in editing = true }
             if !task.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Button { intentName = ""; naming = true } label: {
                     Label("Save as intent", systemImage: "bookmark")

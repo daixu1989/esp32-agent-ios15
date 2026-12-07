@@ -107,7 +107,7 @@ struct MiniPhoneDemo: View {
                     Text(verbatim: "“ESP32 Agent”").font(.system(size: 7))
                     HStack(spacing: 0) {
                         Text("Cancel").frame(maxWidth: .infinity)
-                        Text("Pair").fontWeight(.semibold).frame(maxWidth: .infinity)
+                        Text("Pair").font(.body.weight(.semibold)).frame(maxWidth: .infinity)
                     }
                     .font(.system(size: 8))
                     .foregroundStyle(Color.blue)

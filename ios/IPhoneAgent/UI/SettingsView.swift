@@ -32,7 +32,7 @@ struct SettingsView: View {
                     Text("ESP32 Agent follows your iPhone's language. To change it just for this app, open Settings › ESP32 Agent › Language.")
                 }
                 Section {
-                    Button { UIApplication.shared.open(URL(string: UIApplication.openNotificationSettingsURLString)!) } label: {
+                    Button { UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!) } label: {
                         HStack {
                             SettingsLabel(title: "Notifications", symbol: "bell.badge.fill", color: .red)
                             Spacer()

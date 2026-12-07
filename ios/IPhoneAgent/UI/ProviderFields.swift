@@ -40,7 +40,7 @@ struct ProviderFields: View {
         .textInputAutocapitalization(.never).autocorrectionDisabled()
         .task(id: settings.baseURL + "\n" + settings.apiKey) {
             guard settings.provider != .others, !settings.apiKey.isEmpty,
-                  (try? await Task.sleep(for: .milliseconds(700))) != nil else { return }
+                  (try? await Task.sleep(milliseconds: 700)) != nil else { return }
             await settings.loadModels()
         }
     }

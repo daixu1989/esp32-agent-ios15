@@ -425,9 +425,9 @@ struct StepDetails: View {
 
     private func row(_ key: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-            Text(verbatim: key).font(.caption2.weight(.bold).monospaced()).foregroundStyle(.secondary)
+            Text(verbatim: key).font(.caption2.weight(.bold).monospacedDigit()).foregroundStyle(.secondary)
                 .frame(width: 58, alignment: .leading)
-            Text(verbatim: value).font(.caption.monospaced()).textSelection(.enabled)
+            Text(verbatim: value).font(.caption.monospacedDigit()).textSelection(.enabled)
         }
     }
 }

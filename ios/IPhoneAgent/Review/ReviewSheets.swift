@@ -19,11 +19,11 @@ struct FixSheet: View {
                                 .overlay { ActionOverlay(action: step.action) }
                                 .overlay { if let point { FixMarker(point: point) } }
                                 .contentShape(Rectangle())
-                                .onTapGesture { p in
-                                    point = CGPoint(x: (p.x / g.size.width * 1000).rounded(),
-                                                    y: (p.y / g.size.height * 1000).rounded())
+                                .gesture(DragGesture(minimumDistance: 0).onEnded { v in
+                                    point = CGPoint(x: (v.location.x / g.size.width * 1000).rounded(),
+                                                    y: (v.location.y / g.size.height * 1000).rounded())
                                     Haptics.tick()
-                                }
+                                })
                         }
                         .aspectRatio(img.size, contentMode: .fit)
                         .frame(maxHeight: 420)
@@ -34,7 +34,7 @@ struct FixSheet: View {
                     Text("Tap where it should have tapped. The green target marks it.")
                 }
                 Section("Note") {
-                    TextField("e.g. Tap the + at the top right", text: $note, axis: .vertical).lineLimit(2...4)
+                    CompatTextArea(text: $note, placeholder: "e.g. Tap the + at the top right", minHeight: 56)
                 }
                 if point != nil {
                     Section { Button("Clear the Point", role: .destructive) { point = nil } }
@@ -50,7 +50,7 @@ struct FixSheet: View {
                         Haptics.success()
                         dismiss()
                     }
-                    .fontWeight(.semibold)
+                    .font(.body.weight(.semibold))
                 }
             }
             .onAppear { point = step.fix; note = step.note }
@@ -75,7 +75,7 @@ struct OptimizeSheet: View {
                         Section("After") { words(result.prompt, result.hints, muted: false) }
                     }
                 } else if let failure {
-                    EmptyState(symbol: "exclamationmark.triangle",
+                    CompatEmptyState(symbol: "exclamationmark.triangle",
                                title: String(localized: "Could not optimize"),
                                note: failure,
                                actionTitle: String(localized: "Try Again"),
@@ -101,7 +101,7 @@ struct OptimizeSheet: View {
                         Haptics.success()
                         dismiss()
                     }
-                    .fontWeight(.semibold)
+                    .font(.body.weight(.semibold))
                     .disabled(result == nil)
                 }
             }
@@ -153,7 +153,7 @@ struct SaveIntentSheet: View {
                     .padding(.vertical, Space.xs)
                 }
                 Section("Instruction") {
-                    TextField("What should the agent do?", text: $draft.prompt, axis: .vertical).lineLimit(2...6)
+                    CompatTextArea(text: $draft.prompt, placeholder: "What should the agent do?", minHeight: 84)
                 }
                 ChecklistSection(hints: $draft.hints)
                 if let run = draft.runID {
@@ -174,7 +174,7 @@ struct SaveIntentSheet: View {
                         dismiss()
                         saved()
                     }
-                    .fontWeight(.semibold)
+                    .font(.body.weight(.semibold))
                     .disabled(draft.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
@@ -208,7 +208,7 @@ struct IntentWordsView: View {
     var body: some View {
         Form {
             Section("Instruction") {
-                TextField("What should the agent do?", text: $draft.prompt, axis: .vertical).lineLimit(2...8)
+                CompatTextArea(text: $draft.prompt, placeholder: "What should the agent do?", minHeight: 110)
             }
             ChecklistSection(hints: $draft.hints)
             Section {

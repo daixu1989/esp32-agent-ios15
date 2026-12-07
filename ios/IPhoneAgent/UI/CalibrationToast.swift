@@ -110,8 +110,12 @@ struct CalibrationBoard: View {
 private extension View {
     /// Register this button's frame so the board lets touches through to it.
     func area(_ id: String, _ probe: TouchProbe) -> some View {
-        onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { probe.setButtonArea(id, $0) }
-            .onDisappear { probe.setButtonArea(id, nil) }
+        background(GeometryReader { g in
+            Color.clear
+                .onAppear { probe.setButtonArea(id, g.frame(in: .global)) }
+                .onChange(of: g.frame(in: .global)) { f in probe.setButtonArea(id, f) }
+        })
+        .onDisappear { probe.setButtonArea(id, nil) }
     }
 }
 
@@ -132,7 +136,7 @@ struct ProbeGrid: View {
                 line.move(to: CGPoint(x: 0, y: y)); line.addLine(to: CGPoint(x: size.width, y: y))
                 ctx.stroke(line, with: .color(.black.opacity(i == 5 ? 0.55 : 0.28)), lineWidth: i == 5 ? 1.5 : 1)
                 let label = Text(verbatim: "\(i * 100)").font(.system(size: 10, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(Color.black.opacity(0.7))
+                    .foregroundColor(Color.black.opacity(0.7))
                 ctx.draw(label, at: CGPoint(x: x + 2, y: size.height * 0.035), anchor: .leading)
                 ctx.draw(label, at: CGPoint(x: 4, y: y - 1), anchor: .bottomLeading)
             }

@@ -51,11 +51,11 @@ struct ModelSelectionView: View {
                     ProgressView("Loading models…")
                 } else if visible.isEmpty {
                     if search.isEmpty {
-                        EmptyState(symbol: "list.bullet",
+                        CompatEmptyState(symbol: "list.bullet",
                                    title: String(localized: "No models loaded"),
                                    note: String(localized: "Refresh the list or enter a model ID below."))
                     } else {
-                        EmptyState(symbol: "magnifyingglass",
+                        CompatEmptyState(symbol: "magnifyingglass",
                                    title: String(localized: "No results"),
                                    note: search)
                     }

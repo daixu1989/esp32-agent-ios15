@@ -188,7 +188,7 @@ struct LogsView: View {
             ForEach(app.log.reversed()) { line in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(line.time, format: .dateTime.hour().minute().second()).font(.caption2).foregroundStyle(.secondary)
-                    Text(verbatim: line.text).font(.caption.monospaced()).textSelection(.enabled)
+                    Text(verbatim: line.text).font(.caption.monospacedDigit()).textSelection(.enabled)
                 }
             }
         }

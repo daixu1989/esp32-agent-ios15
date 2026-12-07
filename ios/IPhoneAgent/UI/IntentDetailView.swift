@@ -62,7 +62,7 @@ struct IntentDetailView: View {
                 Button("Delete", role: .destructive) { intents.delete(id); dismiss() }
             }
         } else {
-            EmptyState(symbol: "trash", title: String(localized: "Intent deleted"))
+            CompatEmptyState(symbol: "trash", title: String(localized: "Intent deleted"))
         }
     }
 

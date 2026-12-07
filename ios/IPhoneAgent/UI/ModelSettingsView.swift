@@ -45,7 +45,7 @@ struct ModelSettingsView: View {
                         ForEach(["auto"] + LLMClient.tokenParams, id: \.self) { Text(verbatim: $0) }
                     }
                     TextField("Extra body JSON", text: $settings.extraBody, prompt: Text(verbatim: "{}"))
-                        .font(.body.monospaced())
+                        .font(.body.monospacedDigit())
                 }
             }
         }

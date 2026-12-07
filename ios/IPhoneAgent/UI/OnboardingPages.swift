@@ -171,12 +171,12 @@ struct SeePage: View {
     /// One-tap join failed: the network and its password, to join in Settings › Wi-Fi.
     private func manual(ssid: String, pass: String?) -> some View {
         Panel {
-            LabeledContent("Network") { Text(verbatim: ssid).font(.body.monospaced()).textSelection(.enabled) }
+            LabeledContent("Network") { Text(verbatim: ssid).font(.body.monospacedDigit()).textSelection(.enabled) }
             if let pass {
                 Divider().padding(.vertical, Space.s)
                 LabeledContent("Password") {
                     HStack(spacing: Space.s) {
-                        Text(verbatim: pass).font(.body.monospaced().weight(.semibold)).textSelection(.enabled)
+                        Text(verbatim: pass).font(.body.monospacedDigit().weight(.semibold)).textSelection(.enabled)
                         Button {
                             UIPasteboard.general.string = pass
                             copied = true
@@ -273,7 +273,7 @@ struct ModelFieldsPanel: View {
             Panel { ProviderFields(settings: settings) }
             if let url = settings.provider.keyURL {
                 Link("Get an API key", destination: url)
-                    .font(.footnote).tint(.secondary).underline()
+                    .font(.footnote).underline().tint(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .trailing)
             }
         }

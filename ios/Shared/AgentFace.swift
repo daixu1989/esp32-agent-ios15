@@ -93,7 +93,7 @@ struct AgentFace: View {
             }
             .frame(width: s, height: s)
             if showsTab {
-                UnevenRoundedRectangle(bottomLeadingRadius: s * 0.04, bottomTrailingRadius: s * 0.04)
+                RoundedRectangle(cornerRadius: s * 0.04, style: .continuous)
                     .fill(Color(white: 0.7))
                     .frame(width: s * 0.2, height: s * 0.1)
                     .overlay(HStack(spacing: s * 0.025) {

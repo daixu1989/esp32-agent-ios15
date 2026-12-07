@@ -69,7 +69,7 @@ struct OnboardingView: View {
             }
             Spacer()
             if single || page != .welcome {
-                Button(single ? "Done" : "Later") { later() }.fontWeight(single ? .semibold : .regular)
+                Button(single ? "Done" : "Later") { later() }.font(single ? Font.body.weight(.semibold) : Font.body)
             }
         }
         .frame(height: 44)

@@ -73,7 +73,7 @@ struct RecoveryPanel: View {
                 }
                 Text(verbatim: stage.status.full).font(.body.weight(.semibold))
                 Spacer()
-                Text(timerInterval: app.recoverySince...Date.distantFuture, countsDown: false)
+                ElapsedText(since: app.recoverySince)
                     .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
             }
             Text(verbatim: stage.line).font(.subheadline).foregroundStyle(.secondary)
@@ -97,7 +97,7 @@ struct RecordingPanel: View {
             if recorder.recording {
                 HStack {
                     Image(systemName: "record.circle.fill").foregroundStyle(.red)
-                    Text(timerInterval: recorder.started...Date.distantFuture, countsDown: false)
+                    ElapsedText(since: recorder.started)
                         .font(.title3.monospacedDigit().weight(.semibold))
                     Spacer()
                     Text("\(recorder.keyframes) screens").foregroundStyle(.secondary).monospacedDigit()
