@@ -273,7 +273,7 @@ struct ModelFieldsPanel: View {
             Panel { ProviderFields(settings: settings) }
             if let url = settings.provider.keyURL {
                 Link("Get an API key", destination: url)
-                    .font(.footnote).underline().tint(.secondary)
+                    .font(.footnote).tint(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .trailing)
             }
         }
